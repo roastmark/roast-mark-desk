@@ -1,0 +1,7 @@
+import React from 'react';
+import {AbsoluteFill,Sequence,Img,interpolate,useCurrentFrame,useVideoConfig,staticFile} from 'remotion';
+import {Video} from '@remotion/media';
+export type FilmScene={duration:number;caption:string;src:string;kind:string;timelineStart?:number;transition?:string;loop?:boolean};
+export type FilmProps={title:string;scenes:FilmScene[]};
+const Caption=({text}:{text:string})=>{const f=useCurrentFrame();return <div style={{position:'absolute',bottom:'22%',left:'10%',right:'10%',textAlign:'center',fontFamily:'PingFang SC, sans-serif',fontSize:58,fontWeight:700,lineHeight:1.45,color:'white',whiteSpace:'pre-wrap',textShadow:'0 2px 8px #000',opacity:interpolate(f,[0,6],[0,1],{extrapolateRight:'clamp'})}}>{text}</div>;};
+export const CoffeeFilm=({scenes}:FilmProps)=>{const {fps}=useVideoConfig();let cursor=0;return <AbsoluteFill style={{backgroundColor:'#161310'}}>{scenes.map((s,i)=>{const start=cursor;cursor+=s.duration;const src=s.src.startsWith('assets/')?staticFile(s.src):s.src;return <Sequence key={i} from={Math.round(start*fps)} durationInFrames={Math.round(s.duration*fps)} name={`镜头${i+1}`}><AbsoluteFill>{src?(s.kind==='image'?<Img src={src} style={{width:'100%',height:'100%',objectFit:'cover'}}/>:<Video src={src} loop={s.loop??true} objectFit="cover" style={{width:'100%',height:'100%'}}/>):<AbsoluteFill style={{backgroundColor:'#272a35',justifyContent:'center',alignItems:'center',color:'#a3a6b4',fontSize:40}}>等待素材匹配</AbsoluteFill>}<Caption text={s.caption}/></AbsoluteFill></Sequence>;})}</AbsoluteFill>;};
